@@ -150,12 +150,3 @@ jobs:
       - uses: G-Research/common-actions/check-required-lite@2b7dc49cb14f3344fbe6019c14a31165e258c059
         with:
           needs-context: ${{ toJSON(needs) }}
-
-  # Branch protection requires both check names. Keep one list of required jobs.
-  ci:
-    if: ${{ always() }}
-    needs: [all-required-checks-complete]
-    runs-on: ubuntu-latest
-    steps:
-      - name: Verify that all required checks passed
-        run: test "${{ needs.all-required-checks-complete.result }}" = success
