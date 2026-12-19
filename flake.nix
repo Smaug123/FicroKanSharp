@@ -66,7 +66,7 @@
         buildInputs = [dotnet-sdk];
         packages = [
           pkgs.alejandra
-          pkgs.nodePackages.markdown-link-check
+          pkgs.markdown-link-check
           pkgs.shellcheck
           pkgs.xmlstarlet
         ];
