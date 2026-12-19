@@ -44,6 +44,11 @@ jobs:
         with:
           extra_nix_config: |
             access-tokens = github.com=${{ secrets.GITHUB_TOKEN }}
+      - name: Read from Cachix
+        uses: cachix/cachix-action@38b082610b782e7e93e209c35fd730d399dee866 # v17
+        with:
+          name: smaug123
+          skipPush: true
       - name: Build
         run: nix build
       - name: Reproducibility check
@@ -139,10 +144,18 @@ jobs:
 
   all-required-checks-complete:
     if: ${{ always() }}
-    needs: [check-dotnet-format, check-nix-format, build, build-nix, flake-check, nuget-pack, expected-pack]
+    needs: [check-dotnet-format, check-nix-format, build, build-nix, flake-check, nuget-pack, expected-pack, linkcheck]
     runs-on: ubuntu-latest
     steps:
       - uses: G-Research/common-actions/check-required-lite@2b7dc49cb14f3344fbe6019c14a31165e258c059
         with:
           needs-context: ${{ toJSON(needs) }}
 
+  # Branch protection requires both check names. Keep one list of required jobs.
+  ci:
+    if: ${{ always() }}
+    needs: [all-required-checks-complete]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Verify that all required checks passed
+        run: test "${{ needs.all-required-checks-complete.result }}" = success
